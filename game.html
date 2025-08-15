@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rain Cards</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(to top, #87CEEB, #f0f8ff);
+        background-size: cover;
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    h1 {
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    .game-board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        grid-gap: 15px;
+        justify-content: center;
+    }
+
+    .card {
+        width: 100px;
+        height: 140px;
+        background: linear-gradient(145deg, #f9f9f9, #e6e6e6);
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        cursor: pointer;
+        font-size: 2em;
+        color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        position: relative;
+        transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .card.flipped {
+        background: linear-gradient(145deg, #fffacd, #f5deb3);
+        color: #333;
+        transform: rotateY(180deg);
+    }
+
+    .card:active {
+        transform: scale(0.95);
+    }
+</style>
+</head>
+<body>
+
+<h1>🌦 Rain Cards 🌦</h1>
+<div class="game-board" id="gameBoard"></div>
+<p id="status"></p>
+
+<script>
+    const board = document.getElementById("gameBoard");
+    const statusDisplay = document.getElementById("status");
+    let cards = [];
+    let currentNumber = 1;
+    let canClick = true;
+
+    function initGame() {
+        let numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        numbers.sort(() => Math.random() - 0.5);
+
+        board.innerHTML = "";
+        cards = [];
+
+        numbers.forEach(num => {
+            const card = document.createElement("div");
+            card.classList.add("card");
+            card.dataset.number = num;
+            card.innerText = num;
+            card.addEventListener("click", () => flipCard(card));
+            board.appendChild(card);
+            cards.push(card);
+        });
+
+        currentNumber = 1;
+        statusDisplay.textContent = "Find number 1";
+    }
+
+    function flipCard(card) {
+        if (!canClick || card.classList.contains("flipped")) return;
+
+        card.classList.add("flipped");
+
+        if (parseInt(card.dataset.number) === currentNumber) {
+            currentNumber++;
+            if (currentNumber > 9) {
+                statusDisplay.textContent = "🎉 You win! Restarting...";
+                setTimeout(initGame, 2000);
+            } else {
+                statusDisplay.textContent = `Correct! Now find number ${currentNumber}`;
+            }
+        } else {
+            statusDisplay.textContent = "❌ Wrong! Back to 1!";
+            canClick = false;
+            setTimeout(() => {
+                cards.forEach(c => c.classList.remove("flipped"));
+                currentNumber = 1;
+                statusDisplay.textContent = "Find number 1";
+                canClick = true;
+            }, 1000);
+        }
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
